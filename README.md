@@ -75,3 +75,27 @@ Expected: HTTP 200 with `{"message":"Hello, GitHub Actions!"}` and
 
 Stop the container with Ctrl+C. The container is automatically removed;
 the built image remains available locally. No image is pushed to a registry.
+
+## GitHub Actions
+
+[Backend CI/CD](.github/workflows/ci-cd.yml) runs lint, formatting, and unit tests
+on pull requests targeting `main`, skipping Docker packaging and deployment.
+Updates to `main` run the same checks, build a Docker image tagged with the commit
+SHA, and save it as `backend-image.tar`.
+
+The tar file is uploaded to GitHub Actions artifact storage under the workflow
+run, named `backend-image-<commit SHA>` and retained for one day. It is not
+committed to the repository or pushed to a container registry. View or download
+it in the workflow run's Artifacts section.
+
+After CI succeeds, the `Deploy dev (mock)` job downloads the artifact from that
+same run, loads the image without rebuilding, and verifies its image ID. It uses
+the `dev` GitHub Environment and writes a mock deployment summary, but does not
+deploy to any external service. Configure the `dev` environment to allow `main`.
+
+Pushing a new feature branch alone does not trigger this workflow.
+
+Manual runs become available once the workflow is on the default branch.
+Manual runs on `main` also package and mock-deploy; other branches run only the
+checks.
+Docker build failures are therefore detected after merging, not by PR checks.
