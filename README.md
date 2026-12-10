@@ -75,3 +75,15 @@ Expected: HTTP 200 with `{"message":"Hello, GitHub Actions!"}` and
 
 Stop the container with Ctrl+C. The container is automatically removed;
 the built image remains available locally. No image is pushed to a registry.
+
+## GitHub Actions
+
+[Backend CI/CD](.github/workflows/ci-cd.yml) currently runs CI only. Pull requests
+targeting `main` run lint, formatting, and unit tests, but skip Docker packaging.
+Updates to `main` run the same checks and then build the Docker image.
+Pushing a new feature branch alone does not trigger this workflow.
+
+Manual runs become available once the workflow is on the default branch.
+Manual runs on `main` also build the image; other branches run only the checks.
+Docker build failures are therefore detected after merging, not by PR checks.
+Images are not yet uploaded as artifacts or deployed.
